@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>River Journey · Demo (no images needed)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+/* ═══════════════════════════════════════════════════════
+   RIVER JOURNEY — self-contained demo
+   (Gradient layers replace real image files)
+═══════════════════════════════════════════════════════ */
+:root {
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --clr-accent:    #ffe9a0;
+  --clr-text:      #f0f6ff;
+  --clr-card-bg:   rgba(10, 30, 45, 0.76);
+  --clr-dot-off:   rgba(255,255,255,0.28);
+  --clr-dot-on:    #ffe9a0;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  font-family: 'Atkinson Hyperlegible', sans-serif;
+  color: var(--clr-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── SCENE ── */
+#scene {
+  position: relative;
+  width: 100vw; height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(to bottom, #b4d0e6 0%, #7aaabf 40%, #3a7a95 100%);
+}
+
+/* Cinematic vignette */
+#scene::after {
+  content: '';
+  position: absolute; inset: 0;
+  pointer-events: none; z-index: 10;
+  background: radial-gradient(ellipse at 50% 50%, transparent 48%, rgba(4,14,26,.5) 100%);
+}
+
+/* ── PARALLAX LAYERS ── */
+.layer {
+  position: absolute; left: 0;
+  will-change: transform;
+  overflow: hidden;
+}
+.layer-strip { display: flex; height: 100%; }
+
+/* BG layer — sky + distant mountains */
+#layer-bg {
+  top: 0; width: 100%; height: 62%;
+}
+#layer-bg .seg {
+  min-width: 100vw; height: 100%;
+  background:
+    /* distant mountain silhouette */
+    radial-gradient(ellipse 120% 60% at 20% 110%, #5a8060 0%, transparent 55%),
+    radial-gradient(ellipse 90%  50% at 60% 115%, #4a7055 0%, transparent 50%),
+    radial-gradient(ellipse 140% 55% at 80% 108%, #6a9070 0%, transparent 52%),
+    /* sky */
+    linear-gradient(to bottom, #b8d8ec 0%, #92bfd6 55%, #70a8c0 100%);
+  flex-shrink: 0;
+}
+
+/* MID layer — tree line */
+#layer-mid {
+  top: 34%; width: 100%; height: 50%;
+}
+#layer-mid .seg {
+  min-width: 100vw; height: 100%;
+  background:
+    radial-gradient(ellipse 30% 55% at 10% 0%, #2d5e3a 0%, transparent 65%),
+    radial-gradient(ellipse 25% 60% at 28% 0%, #3a7048 0%, transparent 60%),
+    radial-gradient(ellipse 35% 50% at 50% 0%, #234832 0%, transparent 65%),
+    radial-gradient(ellipse 28% 58% at 72% 0%, #3a7048 0%, transparent 60%),
+    radial-gradient(ellipse 30% 52% at 90% 0%, #2d5e3a 0%, transparent 62%),
+    linear-gradient(to bottom, rgba(35,72,50,.0) 0%, rgba(35,72,50,.7) 40%, rgba(25,55,38,.9) 100%);
+  flex-shrink: 0;
+}
+
+/* RIVER layer — water surface */
+#layer-river {
+  top: 55%; width: 100%; height: 55%;
+}
+#layer-river .seg {
+  min-width: 100vw; height: 100%;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+#layer-river .seg::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    /* water shimmer bands */
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255,255,255,0.04) 0px,
+      rgba(255,255,255,0.00) 8px,
+      rgba(255,255,255,0.06) 16px,
+      rgba(255,255,255,0.00) 24px
+    ),
+    linear-gradient(to bottom,
+      rgba(72,140,168,.90) 0%,
+      rgba(38,98,125,.98) 100%
+    );
+}
+/* Horizontal ripple bands */
+#layer-river .seg::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0px,
+    rgba(255,255,255,0.035) 60px,
+    transparent 120px
+  );
+}
+
+/* ── CANOE ── */
+#canoe-wrap {
+  position: absolute;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: clamp(320px, 40vw, 600px);
+  z-index: 20;
+  pointer-events: none;
+  animation: canoe-bob 4s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+#canoe-wrap.paused { animation-play-state: paused; }
+
+@keyframes canoe-bob {
+  0%   { transform: translateX(-50%) translateY(0px)   rotate(-0.4deg); }
+  25%  { transform: translateX(-50%) translateY(-7px)  rotate( 0.3deg); }
+  50%  { transform: translateX(-50%) translateY(-12px) rotate( 0.7deg); }
+  75%  { transform: translateX(-50%) translateY(-6px)  rotate(-0.2deg); }
+  100% { transform: translateX(-50%) translateY(0px)   rotate(-0.4deg); }
+}
+
+#canoe-wrap svg {
+  width: 100%; height: auto;
+  filter: drop-shadow(0 -6px 24px rgba(0,0,0,.35));
+  display: block;
+}
+
+/* ── STOP OVERLAYS ── */
+.stop-overlay {
+  display: flex; align-items: center; justify-content: center;
+  position: absolute; inset: 0; z-index: 40;
+  background: rgba(5,18,32,.36);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.9s var(--ease-out-soft);
+}
+.stop-overlay.active { opacity: 1; pointer-events: auto; }
+
+.stop-card {
+  max-width: 460px; width: 88%;
+  padding: 2.4rem 2.8rem;
+  border-radius: 1.4rem;
+  background: var(--clr-card-bg);
+  border: 1px solid rgba(180,220,255,.16);
+  box-shadow: 0 8px 40px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.06);
+  text-align: center;
+  transform: translateY(18px) scale(.97);
+  transition: transform 0.9s var(--ease-out-soft);
+}
+.stop-overlay.active .stop-card { transform: translateY(0) scale(1); }
+
+.stop-label {
+  font-size: .72rem; letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--clr-accent); opacity: .72;
+  margin-bottom: .5rem;
+}
+.stop-card h2 {
+  font-size: clamp(1.3rem,2.5vw,1.85rem);
+  font-weight: 700; line-height: 1.2;
+  margin-bottom: .9rem;
+}
+.stop-body {
+  font-size: clamp(.95rem,1.5vw,1.1rem);
+  line-height: 1.8;
+  color: rgba(240,246,255,.84);
+  margin-bottom: 1.7rem;
+}
+.stop-btn {
+  display: inline-block;
+  padding: .65rem 1.9rem;
+  border-radius: 9999px;
+  border: 1.5px solid var(--clr-accent);
+  background: rgba(255,233,160,.12);
+  color: var(--clr-accent);
+  font-family: 'Atkinson Hyperlegible', sans-serif;
+  font-size: .98rem; font-weight: 700;
+  letter-spacing: .04em;
+  text-decoration: none; cursor: pointer;
+  transition: background .25s, box-shadow .25s, transform .18s;
+}
+.stop-btn:hover, .stop-btn:focus-visible {
+  background: rgba(255,233,160,.26);
+  box-shadow: 0 0 0 3px rgba(255,233,160,.30);
+  transform: translateY(-2px); outline: none;
+}
+.stop-btn:focus-visible {
+  outline: 3px solid var(--clr-accent);
+  outline-offset: 4px;
+}
+
+/* ── PROGRESS DOTS ── */
+#progress-dots {
+  position: absolute; bottom: 1.5rem; left: 50%;
+  transform: translateX(-50%);
+  display: flex; gap: .55rem; z-index: 30;
+  pointer-events: none;
+}
+.dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--clr-dot-off);
+  transition: background .5s, transform .4s;
+}
+.dot.active { background: var(--clr-dot-on); transform: scale(1.4); }
+
+/* ── REDUCED MOTION ── */
+@media (prefers-reduced-motion: reduce) {
+  #canoe-wrap { animation: none; }
+  .stop-overlay, .stop-card, .dot { transition: none; }
+}
+  </style>
+</head>
+<body>
+<div id="scene">
+
+  <!-- BG layer — sky + mountains -->
+  <div class="layer" id="layer-bg">
+    <div class="layer-strip" id="strip-bg">
+      <div class="seg"></div>
+      <div class="seg"></div>
+      <div class="seg"></div>
+    </div>
+  </div>
+
+  <!-- MID layer — tree line -->
+  <div class="layer" id="layer-mid">
+    <div class="layer-strip" id="strip-mid">
+      <div class="seg"></div>
+      <div class="seg"></div>
+      <div class="seg"></div>
+    </div>
+  </div>
+
+  <!-- RIVER layer — water -->
+  <div class="layer" id="layer-river">
+    <div class="layer-strip" id="strip-river">
+      <div class="seg"></div>
+      <div class="seg"></div>
+      <div class="seg"></div>
+    </div>
+  </div>
+
+  <!-- CANOE — SVG drawing so no image file needed -->
+  <div id="canoe-wrap">
+    <!-- First-person canoe interior view (SVG illustration) -->
+    <svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg" aria-label="View from inside a canoe">
+      <!-- Water seen over the bow -->
+      <defs>
+        <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3d8fa8" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#1e5a72" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="hullGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#7a4a28"/>
+          <stop offset="40%"  stop-color="#5c3318"/>
+          <stop offset="100%" stop-color="#3a1f0a"/>
+        </linearGradient>
+        <linearGradient id="hullEdge" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"  stop-color="#c8854a"/>
+          <stop offset="100%" stop-color="#8a5428"/>
+        </linearGradient>
+        <linearGradient id="interiorGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"  stop-color="#5c3318"/>
+          <stop offset="100%" stop-color="#2e1608"/>
+        </linearGradient>
+        <radialGradient id="glowWater" cx="50%" cy="0%" r="60%">
+          <stop offset="0%"  stop-color="#5ab8d4" stop-opacity=".18"/>
+          <stop offset="100%" stop-color="transparent"/>
+        </radialGradient>
+      </defs>
+
+      <!-- Water glow above bow -->
+      <ellipse cx="300" cy="60" rx="260" ry="80" fill="url(#glowWater)"/>
+
+      <!-- === CANOE HULL (first-person view from inside) === -->
+
+      <!-- Gunwales (top rails) — left and right -->
+      <!-- Left gunwale -->
+      <path d="M 0,260 Q 80,210 200,190 Q 290,178 300,176"
+            fill="none" stroke="url(#hullEdge)" stroke-width="14"
+            stroke-linecap="round"/>
+      <!-- Right gunwale -->
+      <path d="M 600,260 Q 520,210 400,190 Q 310,178 300,176"
+            fill="none" stroke="url(#hullEdge)" stroke-width="14"
+            stroke-linecap="round"/>
+
+      <!-- Inner hull walls -->
+      <!-- Left wall -->
+      <path d="M 0,260 Q 80,218 200,200 Q 290,186 300,184
+               L 300,260 Z"
+            fill="url(#interiorGrad)" opacity=".9"/>
+      <!-- Right wall -->
+      <path d="M 600,260 Q 520,218 400,200 Q 310,186 300,184
+               L 300,260 Z"
+            fill="url(#interiorGrad)" opacity=".9"/>
+
+      <!-- Hull floor -->
+      <path d="M 0,260 L 600,260 L 300,260 Z" fill="#2e1608"/>
+
+      <!-- Bow tip (the pointed front seen between the gunwales) -->
+      <path d="M 280,176 Q 300,162 320,176 L 310,184 L 300,180 L 290,184 Z"
+            fill="#8a5428"/>
+
+      <!-- Wood grain lines on left wall -->
+      <path d="M 30,255 Q 100,228 200,208" fill="none" stroke="#7a4428" stroke-width="1.2" opacity=".5"/>
+      <path d="M 30,248 Q 100,222 200,204" fill="none" stroke="#9a5838" stroke-width="1"   opacity=".3"/>
+      <!-- Wood grain on right wall -->
+      <path d="M 570,255 Q 500,228 400,208" fill="none" stroke="#7a4428" stroke-width="1.2" opacity=".5"/>
+      <path d="M 570,248 Q 500,222 400,204" fill="none" stroke="#9a5838" stroke-width="1"   opacity=".3"/>
+
+      <!-- Seat / thwart visible at very bottom -->
+      <rect x="120" y="248" width="360" height="12" rx="4"
+            fill="#6a3c1c" stroke="#8a5228" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <!-- STOP 1 -->
+  <div class="stop-overlay" id="stop-1" role="dialog" aria-modal="true" aria-labelledby="s1-title">
+    <div class="stop-card">
+      <p class="stop-label">Stop 1 of 3</p>
+      <h2 id="s1-title">The Whispering Willows</h2>
+      <p class="stop-body">The willows lean over the water, trailing their fingers in the current. Can you hear them murmur?</p>
+      <a class="stop-btn" id="stop1-btn" href="#">Continue the journey →</a>
+    </div>
+  </div>
+
+  <!-- STOP 2 -->
+  <div class="stop-overlay" id="stop-2" role="dialog" aria-modal="true" aria-labelledby="s2-title">
+    <div class="stop-card">
+      <p class="stop-label">Stop 2 of 3</p>
+      <h2 id="s2-title">The Heron's Rest</h2>
+      <p class="stop-body">A grey heron stands perfectly still on a mossy rock. It watches you drift past without a sound.</p>
+      <a class="stop-btn" id="stop2-btn" href="#">Paddle on →</a>
+    </div>
+  </div>
+
+  <!-- STOP 3 -->
+  <div class="stop-overlay" id="stop-3" role="dialog" aria-modal="true" aria-labelledby="s3-title">
+    <div class="stop-card">
+      <p class="stop-label">Final Stop</p>
+      <h2 id="s3-title">Journey's End</h2>
+      <p class="stop-body">The river widens into a calm, sunlit lake. You made it all the way — well done!</p>
+      <a class="stop-btn" id="stop3-btn" href="https://example.com/lesson-complete" target="_blank" rel="noopener">Visit your reward →</a>
+    </div>
+  </div>
+
+  <!-- Progress dots -->
+  <nav id="progress-dots" aria-label="Journey progress">
+    <span class="dot" id="dot-0"></span>
+    <span class="dot" id="dot-1"></span>
+    <span class="dot" id="dot-2"></span>
+    <span class="dot" id="dot-3"></span>
+  </nav>
+
+</div><!-- /scene -->
+
+<script>
+/* ═══════════════════════════════════════════════
+   RIVER JOURNEY — inline script (demo version)
+═══════════════════════════════════════════════ */
+'use strict';
+
+const CONFIG = {
+  speed: { bg: 18, mid: 38, river: 80 },
+  totalDistance: 3000,
+  stops: [700, 1600, 2700],
+  easeDuration: 1200,
+};
+
+const state = {
+  running: false,
+  distance: 0,
+  lastTime: null,
+  stopTriggered: [],
+  speedFactor: 0,
+  easeDirection: 0,
+  easeElapsed: 0,
+  offsets: { bg: 0, mid: 0, river: 0 },
+};
+
+/* DOM */
+const stripBg    = document.getElementById('strip-bg');
+const stripMid   = document.getElementById('strip-mid');
+const stripRiver = document.getElementById('strip-river');
+const canoeWrap  = document.getElementById('canoe-wrap');
+
+const overlays = [
+  document.getElementById('stop-1'),
+  document.getElementById('stop-2'),
+  document.getElementById('stop-3'),
+];
+const btns = [
+  document.getElementById('stop1-btn'),
+  document.getElementById('stop2-btn'),
+  document.getElementById('stop3-btn'),
+];
+const dots = ['dot-0','dot-1','dot-2','dot-3'].map(id => document.getElementById(id));
+
+/* Each segment is 100vw wide */
+const SEG_W = window.innerWidth;
+
+function smoothStep(t) {
+  t = Math.max(0, Math.min(1, t));
+  return t * t * (3 - 2 * t);
+}
+
+function applyOffsets() {
+  /* Loop offset within 2×SEG_W (two segments visible at most) */
+  const bo = state.offsets.bg    % (SEG_W * 2);
+  const mo = state.offsets.mid   % (SEG_W * 2);
+  const ro = state.offsets.river % (SEG_W * 2);
+  stripBg.style.transform    = `translateX(-${bo}px)`;
+  stripMid.style.transform   = `translateX(-${mo}px)`;
+  stripRiver.style.transform = `translateX(-${ro}px)`;
+}
+
+function setActiveDot(i) {
+  dots.forEach((d, j) => d.classList.toggle('active', j === i));
+}
+
+function triggerStop(i) {
+  state.easeDirection = -1;
+  state.easeElapsed   = 0;
+  setTimeout(() => {
+    state.running = false;
+    overlays[i].classList.add('active');
+    canoeWrap.classList.add('paused');
+    setActiveDot(i + 1);
+  }, CONFIG.easeDuration + 120);
+}
+
+function resumeJourney(i) {
+  overlays[i].classList.remove('active');
+  canoeWrap.classList.remove('paused');
+  state.easeDirection = 1;
+  state.easeElapsed   = 0;
+  state.running       = true;
+  state.lastTime      = null;
+  requestAnimationFrame(tick);
+}
+
+function checkStops() {
+  CONFIG.stops.forEach((thresh, i) => {
+    if (!state.stopTriggered[i] && state.distance >= thresh) {
+      state.stopTriggered[i] = true;
+      triggerStop(i);
+    }
+  });
+}
+
+function tick(ts) {
+  if (!state.running) return;
+  if (state.lastTime === null) state.lastTime = ts;
+  const dt = Math.min((ts - state.lastTime) / 1000, 0.1);
+  state.lastTime = ts;
+
+  /* Easing */
+  if (state.easeDirection !== 0) {
+    state.easeElapsed += dt * 1000;
+    const p = state.easeElapsed / CONFIG.easeDuration;
+    state.speedFactor = state.easeDirection === 1
+      ? smoothStep(p) : smoothStep(1 - p);
+    if (p >= 1) {
+      state.speedFactor   = state.easeDirection === 1 ? 1 : 0;
+      state.easeDirection = 0;
+    }
+  }
+
+  const sf = state.speedFactor;
+  state.distance        += CONFIG.speed.mid   * sf * dt;
+  state.offsets.bg      += CONFIG.speed.bg    * sf * dt;
+  state.offsets.mid     += CONFIG.speed.mid   * sf * dt;
+  state.offsets.river   += CONFIG.speed.river * sf * dt;
+
+  applyOffsets();
+  checkStops();
+
+  if (state.distance < CONFIG.totalDistance) {
+    requestAnimationFrame(tick);
+  }
+}
+
+/* Wire buttons */
+btns.forEach((btn, i) => {
+  btn.addEventListener('click', e => {
+    if (i < CONFIG.stops.length - 1) {
+      e.preventDefault();
+      resumeJourney(i);
+    }
+  });
+});
+
+/* Start */
+window.addEventListener('load', () => {
+  setActiveDot(0);
+  setTimeout(() => {
+    state.running       = true;
+    state.easeDirection = 1;
+    requestAnimationFrame(tick);
+  }, 600);
+});
+</script>
+</body>
+</html>

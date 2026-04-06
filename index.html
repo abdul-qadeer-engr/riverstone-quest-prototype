@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>River Journey</title>
+
+  <!-- Atkinson Hyperlegible — required for dyslexic learner accessibility -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════
+       SCENE CONTAINER — everything lives inside here
+  ═══════════════════════════════════════════════ -->
+  <div id="scene">
+
+    <!-- LAYER 1 · Skyline / distant mountains (slowest parallax) -->
+    <div class="layer" id="layer-bg">
+      <div class="layer-strip">
+        <img src="pic1.jpg" alt="" aria-hidden="true" />
+        <img src="pic2.jpg" alt="" aria-hidden="true" /><!-- duplicate for seamless loop -->
+      </div>
+    </div>
+
+    <!-- LAYER 2 · Mid-ground trees / riverbanks (medium parallax) -->
+    <div class="layer" id="layer-mid">
+      <div class="layer-strip">
+        <img src="pic3.jpg" alt="" aria-hidden="true" />
+        <img src="pic4.jpg" alt="" aria-hidden="true" />
+      </div>
+    </div>
+
+    <!-- LAYER 3 · River surface / foreground water (fastest parallax) -->
+    <div class="layer" id="layer-river">
+      <div class="layer-strip">
+        <img src="pic5.jpg" alt="" aria-hidden="true" />
+        <img src="pic6.jpg" alt="" aria-hidden="true" />
+      </div>
+    </div>
+
+    <!-- CANOE — fixed at bottom-center, subtle sway animation -->
+    <div id="canoe-wrap">
+      <img id="canoe" src="pic7.jpg" alt="Canoe bow view from inside" />
+    </div>
+
+    <!-- ── STOP OVERLAYS ─────────────────────────────────── -->
+
+    <!--  Stop 1 -->
+    <div class="stop-overlay" id="stop-1" role="dialog" aria-modal="true" aria-labelledby="stop1-title">
+      <div class="stop-card">
+        <p class="stop-label">Stop 1 of 3</p>
+        <h2 id="stop1-title">The Whispering Willows</h2>
+        <p class="stop-body">
+          The willows lean over the water, trailing their fingers in the current.
+          Can you hear them murmur?
+        </p>
+        <a class="stop-btn" id="stop1-btn" href="#" data-stop="1">
+          Continue the journey →
+        </a>
+      </div>
+    </div>
+
+    <!--  Stop 2 -->
+    <div class="stop-overlay" id="stop-2" role="dialog" aria-modal="true" aria-labelledby="stop2-title">
+      <div class="stop-card">
+        <p class="stop-label">Stop 2 of 3</p>
+        <h2 id="stop2-title">The Heron's Rest</h2>
+        <p class="stop-body">
+          A grey heron stands perfectly still on a mossy rock.
+          It watches you drift past without a sound.
+        </p>
+        <a class="stop-btn" id="stop2-btn" href="#" data-stop="2">
+          Paddle on →
+        </a>
+      </div>
+    </div>
+
+    <!--  Stop 3 -->
+    <div class="stop-overlay" id="stop-3" role="dialog" aria-modal="true" aria-labelledby="stop3-title">
+      <div class="stop-card">
+        <p class="stop-label">Final Stop</p>
+        <h2 id="stop3-title">Journey's End</h2>
+        <p class="stop-body">
+          The river widens into a calm, sunlit lake.
+          You made it all the way — well done!
+        </p>
+        <a class="stop-btn" id="stop3-btn" href="https://example.com/lesson-complete" target="_blank" rel="noopener">
+          Visit your reward →
+        </a>
+      </div>
+    </div>
+
+    <!-- Progress dots — subtle indicator of journey position -->
+    <nav id="progress-dots" aria-label="Journey progress">
+      <span class="dot" id="dot-0" aria-label="Section 1 of 4"></span>
+      <span class="dot" id="dot-1" aria-label="Stop 1"></span>
+      <span class="dot" id="dot-2" aria-label="Stop 2"></span>
+      <span class="dot" id="dot-3" aria-label="Stop 3"></span>
+    </nav>
+
+  </div><!-- /scene -->
+
+  <script src="script.js"></script>
+</body>
+</html>

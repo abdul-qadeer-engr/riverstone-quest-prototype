@@ -1,0 +1,349 @@
+/* ═══════════════════════════════════════════════════════
+   RIVER JOURNEY — style.css
+   Educational prototype for dyslexic learners (age 8–13)
+   Aesthetic: calm, painterly, cinematic
+   Font: Atkinson Hyperlegible (accessibility-first)
+═══════════════════════════════════════════════════════ */
+
+/* ── 0. CUSTOM PROPERTIES ─────────────────────────────── */
+:root {
+  /* Palette — soft, warm water tones */
+  --clr-sky:        #c8dff0;
+  --clr-water:      #4a8fa8;
+  --clr-card-bg:    rgba(10, 30, 45, 0.72);
+  --clr-card-border:rgba(180, 220, 255, 0.18);
+  --clr-text:       #f0f6ff;
+  --clr-accent:     #ffe9a0;
+  --clr-btn-bg:     rgba(255, 233, 160, 0.15);
+  --clr-btn-hover:  rgba(255, 233, 160, 0.30);
+  --clr-dot-off:    rgba(255, 255, 255, 0.30);
+  --clr-dot-on:     #ffe9a0;
+
+  /* Easing */
+  --ease-out-soft:  cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── 1. RESET & BASE ──────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;            /* full-screen immersive view */
+  background: var(--clr-sky);
+  font-family: 'Atkinson Hyperlegible', sans-serif;
+  color: var(--clr-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── 2. SCENE ─────────────────────────────────────────── */
+#scene {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(
+    to bottom,
+    #b8d4e8 0%,      /* sky */
+    #8ab5cc 30%,
+    #5a97b0 60%,
+    #3a7a95 100%     /* deep river */
+  );
+}
+
+/* ── 3. PARALLAX LAYERS ───────────────────────────────── */
+.layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  will-change: transform;      /* GPU hint for smooth animation */
+}
+
+/* Each layer uses a horizontal strip of duplicated images
+   so we can loop seamlessly without a gap */
+.layer-strip {
+  display: flex;
+  height: 100%;
+  width: max-content;          /* shrinks to natural content width */
+}
+
+.layer-strip img {
+  height: 100%;
+  width: auto;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* LAYER POSITIONING — vertical placement to create depth */
+#layer-bg {
+  top: 0;
+  height: 65%;                 /* sky + distant mountains */
+}
+
+#layer-mid {
+  top: 30%;
+  height: 55%;                 /* mid trees, overlapping */
+  opacity: 0.92;
+}
+
+#layer-river {
+  top: 52%;
+  height: 55%;                 /* water surface, foreground */
+}
+
+/* ── 4. CANOE ─────────────────────────────────────────── */
+#canoe-wrap {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(340px, 42vw, 640px);
+  z-index: 20;
+  pointer-events: none;
+
+  /* Subtle vertical bob — up and down over 4 s */
+  animation: canoe-bob 4s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+#canoe {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Gentle perspective tilt handled by JS for sway */
+  filter: drop-shadow(0 -8px 24px rgba(0, 0, 0, 0.30));
+}
+
+@keyframes canoe-bob {
+  0%   { transform: translateX(-50%) translateY(0px)    rotate(-0.4deg); }
+  25%  { transform: translateX(-50%) translateY(-6px)   rotate( 0.2deg); }
+  50%  { transform: translateX(-50%) translateY(-10px)  rotate( 0.6deg); }
+  75%  { transform: translateX(-50%) translateY(-5px)   rotate(-0.1deg); }
+  100% { transform: translateX(-50%) translateY(0px)    rotate(-0.4deg); }
+}
+
+/* Pause bob animation when journey paused (class added by JS) */
+#canoe-wrap.paused {
+  animation-play-state: paused;
+}
+
+/* ── 5. STOP OVERLAYS ────────────────────────────────── */
+.stop-overlay {
+  /* Hidden by default */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+
+  /* Backdrop */
+  background: rgba(5, 20, 35, 0.38);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+
+  /* Fade transitions */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s var(--ease-out-soft);
+}
+
+.stop-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Card */
+.stop-card {
+  max-width: 480px;
+  width: 90%;
+  padding: 2.5rem 3rem;
+  border-radius: 1.5rem;
+  background: var(--clr-card-bg);
+  border: 1px solid var(--clr-card-border);
+  box-shadow:
+    0 8px 40px rgba(0, 0, 0, 0.40),
+    inset 0 1px 0 rgba(255,255,255,0.07);
+
+  text-align: center;
+
+  /* Gentle scale-in when overlay appears */
+  transform: translateY(18px) scale(0.97);
+  transition: transform 0.9s var(--ease-out-soft);
+}
+
+.stop-overlay.active .stop-card {
+  transform: translateY(0) scale(1);
+}
+
+/* Stop label (e.g. "Stop 1 of 3") */
+.stop-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--clr-accent);
+  opacity: 0.75;
+  margin-bottom: 0.6rem;
+}
+
+/* Stop heading */
+.stop-card h2 {
+  font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--clr-text);
+  margin-bottom: 1rem;
+}
+
+/* Stop body text */
+.stop-body {
+  font-size: clamp(1rem, 1.6vw, 1.15rem);
+  line-height: 1.75;            /* generous for dyslexic readers */
+  color: rgba(240, 246, 255, 0.85);
+  margin-bottom: 1.8rem;
+}
+
+/* Button / link */
+.stop-btn {
+  display: inline-block;
+  padding: 0.7rem 2rem;
+  border-radius: 9999px;
+  border: 1.5px solid var(--clr-accent);
+  background: var(--clr-btn-bg);
+  color: var(--clr-accent);
+  font-family: 'Atkinson Hyperlegible', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.25s ease,
+    box-shadow 0.25s ease,
+    transform  0.18s ease;
+}
+
+.stop-btn:hover,
+.stop-btn:focus-visible {
+  background: var(--clr-btn-hover);
+  box-shadow: 0 0 0 3px rgba(255, 233, 160, 0.35);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.stop-btn:focus-visible {
+  /* Keyboard focus ring — accessibility */
+  outline: 3px solid var(--clr-accent);
+  outline-offset: 4px;
+}
+
+/* ── 6. PROGRESS DOTS ─────────────────────────────────── */
+#progress-dots {
+  position: absolute;
+  bottom: 1.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.6rem;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--clr-dot-off);
+  transition: background 0.5s ease, transform 0.4s ease;
+}
+
+.dot.active {
+  background: var(--clr-dot-on);
+  transform: scale(1.35);
+}
+
+/* ── 7. FALLBACK GRADIENT LAYERS (no images) ──────────── */
+/* These give a decent experience even if image files are missing */
+
+#layer-bg .layer-strip::before {
+  content: '';
+  display: block;
+  min-width: 200vw;
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    #c5ddf0 0%,
+    #a0c4dd 50%,
+    #78a8be 100%
+  );
+  position: absolute;
+  top: 0; left: 0;
+  z-index: -1;
+}
+
+#layer-mid .layer-strip::before {
+  content: '';
+  display: block;
+  min-width: 200vw;
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(40, 90, 60, 0.35) 30%,
+    rgba(30, 75, 50, 0.55) 100%
+  );
+  position: absolute;
+  top: 0; left: 0;
+  z-index: -1;
+}
+
+#layer-river .layer-strip::before {
+  content: '';
+  display: block;
+  min-width: 200vw;
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    rgba(58, 120, 145, 0.8) 0%,
+    rgba(30, 85, 110, 0.95) 100%
+  );
+  position: absolute;
+  top: 0; left: 0;
+  z-index: -1;
+}
+
+/* ── 8. VIGNETTE — adds cinematic depth ──────────────── */
+#scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    transparent 50%,
+    rgba(5, 15, 25, 0.45) 100%
+  );
+}
+
+/* ── 9. REDUCED MOTION — honour OS preference ─────────── */
+@media (prefers-reduced-motion: reduce) {
+  #canoe-wrap {
+    animation: none;
+  }
+  .stop-overlay,
+  .stop-card,
+  .dot {
+    transition: none;
+  }
+}
